@@ -2,10 +2,11 @@ import db from './db';
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 
+let seeded = false;
+
 export function seedDatabase() {
-  // Check if already seeded
-  const existingAdmin = db.prepare("SELECT id FROM users WHERE email = 'admin@biblestudy.id'").get();
-  if (existingAdmin) return;
+  if (seeded) return;
+  seeded = true;
 
   const adminId = uuidv4();
   const teacherId = uuidv4();
@@ -59,9 +60,9 @@ export function seedDatabase() {
   // Create pages
   const pages = [
     { slug: 'beranda-hero', title: 'Hero Section', content: '<h1>Pendalaman Alkitab Online</h1><p>Bertumbuh dalam pengenalan akan Tuhan melalui studi Alkitab yang sistematis dan mendalam.</p>', section: 'beranda' },
-    { slug: 'beranda-visi', title: 'Visi Pelayanan', content: '<h2>Visi Kami</h2><p>Membawa setiap orang percaya kepada pengenalan yang lebih dalam akan Firman Tuhan, sehingga mampu hidup sesuai kehendak-Nya dan menjadi berkat bagi sesama.</p>', section: 'beranda' },
-    { slug: 'beranda-tujuan', title: 'Tujuan Pendalaman', content: '<h2>Tujuan</h2><ul><li>Memahami kebenaran Firman Tuhan</li><li>Membangun fondasi iman yang kokoh</li><li>Menghasilkan buah-buah rohani</li><li>Memperlengkapi untuk pelayanan</li></ul>', section: 'beranda' },
-    { slug: 'program-overview', title: 'Program Overview', content: '<h2>Program Pendalaman</h2><p>Kami menyediakan berbagai program pendalaman Alkitab yang terstruktur dan didampingi oleh pengajar berpengalaman.</p>', section: 'program' },
+    { slug: 'beranda-visi', title: 'Visi Pelayanan', content: '<h2>Visi Kami</h2><p>Membawa setiap orang percaya kepada pengenalan yang lebih dalam akan Firman Tuhan.</p>', section: 'beranda' },
+    { slug: 'beranda-tujuan', title: 'Tujuan Pendalaman', content: '<h2>Tujuan</h2><ul><li>Memahami kebenaran Firman Tuhan</li><li>Membangun fondasi iman yang kokoh</li></ul>', section: 'beranda' },
+    { slug: 'program-overview', title: 'Program Overview', content: '<h2>Program Pendalaman</h2><p>Kami menyediakan berbagai program pendalaman Alkitab yang terstruktur.</p>', section: 'program' },
   ];
 
   pages.forEach(p => {

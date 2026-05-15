@@ -6,9 +6,14 @@ const menuItems = [
   { href: '/lms/dashboard', label: 'Dashboard', icon: '🏠' },
   { href: '/lms/kelas', label: 'Kelas Saya', icon: '📚' },
   { href: '/lms/materi', label: 'Materi', icon: '📖' },
+  { href: '/lms/tugas', label: 'Tugas & Kuis', icon: '✅' },
+  { href: '/lms/bible-tools', label: 'Bible Tools', icon: '✝️' },
+  { href: '/lms/progress-spiritual', label: 'Progress Spiritual', icon: '🔥' },
   { href: '/lms/diskusi', label: 'Diskusi', icon: '💬' },
+  { href: '/lms/community', label: 'Komunitas', icon: '🤝' },
   { href: '/lms/sertifikat', label: 'Sertifikat', icon: '🏆' },
-  { href: '/lms/profil', label: 'Profil', icon: '👤' },
+  { href: '/lms/profil-rohani', label: 'Profil Rohani', icon: '⭐' },
+  { href: '/lms/profil', label: 'Pengaturan', icon: '⚙️' },
 ];
 
 export default function LMSSidebar() {
@@ -37,7 +42,7 @@ export default function LMSSidebar() {
           </div>
           <div>
             <p className="text-sm font-semibold text-gray-900">Peserta</p>
-            <p className="text-xs text-gray-500">Level: Pemula</p>
+            <p className="text-xs text-gray-500">🔥 14 hari streak</p>
           </div>
         </div>
       </div>
@@ -50,7 +55,10 @@ export default function LMSSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={isActive ? 'sidebar-link-active' : 'sidebar-link'}
+              className={isActive
+                ? 'flex items-center gap-3 px-4 py-3 rounded-lg bg-primary-100 text-primary-700 font-semibold'
+                : 'flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-primary-50 hover:text-primary-700 transition-all'
+              }
             >
               <span className="text-lg">{item.icon}</span>
               <span className="text-sm">{item.label}</span>
@@ -60,17 +68,17 @@ export default function LMSSidebar() {
       </nav>
 
       {/* Progress */}
-      <div className="px-6 mt-8 pt-4 border-t border-gray-200">
+      <div className="px-6 mt-6 pt-4 border-t border-gray-200">
         <p className="text-xs text-gray-500 mb-2">Progress Keseluruhan</p>
         <div className="w-full bg-gray-200 rounded-full h-2">
-          <div className="bg-primary-600 h-2 rounded-full" style={{ width: '35%' }}></div>
+          <div className="bg-primary-600 h-2 rounded-full" style={{ width: '37%' }}></div>
         </div>
-        <p className="text-xs text-gray-500 mt-1">35% selesai</p>
+        <p className="text-xs text-gray-500 mt-1">37% selesai</p>
       </div>
 
       {/* Bottom Links */}
       <div className="px-3 mt-4 pt-4 border-t border-gray-200">
-        <Link href="/" className="sidebar-link text-sm">
+        <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-50 text-sm">
           <span>🌐</span>
           <span>Ke Website</span>
         </Link>

@@ -1,0 +1,253 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          String    @default("PESERTA") // ADMIN, PENGAJAR, PEMBIMBING, PESERTA
+  avatar        String?
+  phone         String?
+  church        String?
+  bio           String?
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  enrollments   Enrollment[]
+  teachings     Class[]        @relation("ClassTeacher")
+  mentoring     Class[]        @relation("ClassMentor")
+  submissions   QuizSubmission[]
+  certificates  Certificate[]
+  discussions   Discussion[]
+  comments      Comment[]
+  prayers       Prayer[]
+  notifications Notification[]
+  testimonies   Testimony[]
+}
+
+model Class {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  topic       String   // Doktrin, Karakter Kristen, Kitab Alkitab, Pemuridan, Eschatology, Youth, Family
+  level       String   // Pemula, Menengah, Lanjut
+  batch       String?  // Angkatan
+  community   String?  // Gereja/komunitas
+  schedule    String?
+  startDate   DateTime?
+  endDate     DateTime?
+  maxStudents Int      @default(50)
+  isActive    Boolean  @default(true)
+  thumbnail   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teacherId   String?
+  teacher     User?    @relation("ClassTeacher", fields: [teacherId], references: [id])
+  mentorId    String?
+  mentor      User?    @relation("ClassMentor", fields: [mentorId], references: [id])
+
+  // Relations
+  enrollments Enrollment[]
+  materials   Material[]
+  quizzes     Quiz[]
+  discussions Discussion[]
+}
+
+model Enrollment {
+  id        String   @id @default(uuid())
+  userId    String
+  classId   String
+  progress  Float    @default(0)
+  status    String   @default("ACTIVE") // ACTIVE, COMPLETED, DROPPED
+  joinedAt  DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  class     Class    @relation(fields: [classId], references: [id])
+
+  @@unique([userId, classId])
+}
+
+model Material {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  type        String   // PDF, VIDEO, AUDIO, SLIDE, TEXT
+  content     String?  // URL or text content
+  fileUrl     String?
+  category    String   // Doktrin, Karakter Kristen, Kitab Alkitab, Pemuridan, Eschatology, Youth, Family
+  order       Int      @default(0)
+  isApproved  Boolean  @default(false)
+  duration    Int?     // in minutes
+  classId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  class       Class    @relation(fields: [classId], references: [id])
+  progress    MaterialProgress[]
+}
+
+model MaterialProgress {
+  id         String   @id @default(uuid())
+  userId     String
+  materialId String
+  completed  Boolean  @default(false)
+  timeSpent  Int      @default(0) // in seconds
+  lastAccess DateTime @default(now())
+
+  material   Material @relation(fields: [materialId], references: [id])
+
+  @@unique([userId, materialId])
+}
+
+model Quiz {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  classId     String
+  passingScore Float  @default(70)
+  timeLimit   Int?    // in minutes
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  class       Class    @relation(fields: [classId], references: [id])
+  questions   QuizQuestion[]
+  submissions QuizSubmission[]
+}
+
+model QuizQuestion {
+  id       String @id @default(uuid())
+  quizId   String
+  question String
+  options  String // JSON array of options
+  answer   String
+  points   Int    @default(1)
+
+  quiz     Quiz   @relation(fields: [quizId], references: [id])
+}
+
+model QuizSubmission {
+  id        String   @id @default(uuid())
+  quizId    String
+  userId    String
+  answers   String   // JSON
+  score     Float
+  passed    Boolean
+  submittedAt DateTime @default(now())
+
+  quiz      Quiz     @relation(fields: [quizId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Certificate {
+  id           String   @id @default(uuid())
+  userId       String
+  classId      String
+  certificateNo String  @unique
+  qrCode       String?
+  issuedAt     DateTime @default(now())
+  template     String   @default("default")
+
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model Discussion {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  classId   String
+  userId    String
+  isPinned  Boolean  @default(false)
+  isLocked  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  class     Class    @relation(fields: [classId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  comments  Comment[]
+}
+
+model Comment {
+  id           String   @id @default(uuid())
+  content      String
+  discussionId String
+  userId       String
+  isApproved   Boolean  @default(true)
+  isReported   Boolean  @default(false)
+  reportReason String?
+  createdAt    DateTime @default(now())
+
+  discussion   Discussion @relation(fields: [discussionId], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+}
+
+model Prayer {
+  id        String   @id @default(uuid())
+  name      String
+  email     String?
+  phone     String?
+  subject   String
+  content   String
+  isRead    Boolean  @default(false)
+  response  String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  type      String   // GLOBAL, REMINDER, BROADCAST, PERSONAL
+  targetId  String?  // userId for personal notifications
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [targetId], references: [id])
+}
+
+model Page {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  title     String
+  content   String   // Rich text / HTML
+  section   String   // beranda, program, konten, komunitas
+  isPublished Boolean @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimony {
+  id        String   @id @default(uuid())
+  userId    String
+  content   String
+  isApproved Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model ContentItem {
+  id          String   @id @default(uuid())
+  title       String
+  type        String   // renungan, artikel, video, audio, bacaan
+  content     String?
+  mediaUrl    String?
+  thumbnail   String?
+  author      String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

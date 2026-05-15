@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
-import db from './db';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'bible-study-secret-key';
 
@@ -37,11 +36,6 @@ export async function getCurrentUser(): Promise<UserPayload | null> {
   const token = cookieStore.get('token')?.value;
   if (!token) return null;
   return verifyToken(token);
-}
-
-export async function getUserById(id: string) {
-  const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
-  return stmt.get(id) as Record<string, unknown> | undefined;
 }
 
 export function requireRole(user: UserPayload | null, roles: string[]): boolean {
